@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار كيمياء تحصيلي تجريبي</title>
+    <style>
+        /* الألوان الأصلية كما طلبت */
+        :root { --bg: #f8fafc; --panel: #ffffff; --light-blue: #e0f2fe; --primary: #0284c7; --success: #16a34a; --danger: #dc2626; --accent: #0369a1; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; color: #1e293b; }
+        .container { max-width: 1000px; margin: 20px auto; background: var(--panel); border-radius: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #e2e8f0; }
+        
+        .header-brand { 
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); 
+            padding: 25px; 
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+        .header-brand h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+        .header-brand p { margin: 5px 0 0; font-size: 16px; opacity: 0.9; }
+
+        .welcome-screen { padding: 50px 20px; text-align: center; }
+        .welcome-screen h2 { color: #0f172a; margin-bottom: 10px; }
+        .welcome-screen p { color: #64748b; margin-bottom: 30px; font-size: 18px; }
+        
+        input[type="text"] { width: 65%; padding: 16px; border: 2px solid #cbd5e1; border-radius: 15px; font-size: 18px; text-align: center; outline: none; margin-bottom: 20px; transition: 0.3s; }
+        input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--light-blue); }
+
+        .quiz-screen { display: none; padding: 30px; }
+        .stats-bar { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 15px; font-weight: bold; background: #f1f5f9; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; }
+
+        .q-card { background: #fff; padding: 10px; border-radius: 15px; margin-bottom: 25px; }
+        .q-text { font-size: 22px; font-weight: bold; color: #0f172a; line-height: 1.6; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) { .options-grid { grid-template-columns: 1fr; } }
+        
+        .option { padding: 18px; background: #fff; border: 2px solid #e2e8f0; border-radius: 15px; cursor: pointer; transition: 0.2s; font-size: 18px; text-align: right; position: relative; }
+        .option:hover { border-color: var(--primary); background: #f0f9ff; transform: scale(1.01); }
+        .correct { background: var(--success) !important; color: white; border-color: var(--success) !important; }
+        .wrong { background: var(--danger) !important; color: white; border-color: var(--danger) !important; }
+
+        .feedback-box { margin-top: 25px; padding: 20px; border-radius: 15px; display: none; border: 2px solid; text-align: center; font-weight: bold; font-size: 18px; }
+        .fb-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+        .fb-danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        
+        .btn { background: var(--primary); color: white; border: none; padding: 16px 50px; border-radius: 15px; cursor: pointer; font-size: 19px; font-weight: bold; transition: 0.2s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .btn:hover { background: var(--accent); transform: translateY(-2px); }
+        #next-btn { background: #334155; display: none; margin-top: 20px; }
+
+        #result-screen { display:none; padding: 30px; }
+        .summary-table { width: 100%; border-collapse: collapse; margin-top: 25px; font-size: 14px; min-width: 600px; }
+        .summary-table th, .summary-table td { padding: 12px; border: 1px solid #e2e8f0; text-align: right; }
+        .summary-table th { background: #f1f5f9; color: #475569; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-brand">
+        <h1>اختبار كيمياء تحصيلي تجريبي</h1>
+        <p>القسم الأول: الضوء والكم والذرة</p>
+    </div>
+
+    <div id="start-screen" class="welcome-screen">
+        <h2>مرحباً بك أيها المبدع/ة 🧪</h2>
+        <p>اختبار شامل في (القسم الأول) يحتوي على 60 سؤالاً من أهم معايير الكيمياء للتحصيلي</p>
+        <input type="text" id="student-name" placeholder="أدخل اسمك للبدء">
+        <br>
+        <button class="btn" onclick="startQuiz()">بدء الاختبار 🚀</button>
+    </div>
+
+    <div id="quiz-screen" class="quiz-screen">
+        <div class="stats-bar">
+            <span>👤 المختبر: <span id="display-name" style="color:var(--primary)"></span></span>
+            <span>📝 السؤال: <span id="q-counter"></span></span>
+        </div>
+        <div class="q-card">
+            <div class="q-text" id="q-text"></div>
+        </div>
+        <div class="options-grid" id="options-container"></div>
+        <div id="feedback-box" class="feedback-box">
+            <span id="fb-title"></span>
+        </div>
+        <div style="text-align: center;">
+            <button id="next-btn" class="btn" onclick="nextQuestion()">السؤال التالي ⮕</button>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div style="text-align:center;">
+            <h2 id="res-title"></h2>
+            <div id="res-score" style="font-size: 38px; font-weight: 900; color: var(--primary); margin: 20px;"></div>
+            <p id="res-eval" style="font-size: 18px; color: #64748b;"></p>
+        </div>
+        <hr style="border:0; border-top:1px solid #e2e8f0; margin: 30px 0;">
+        <h3>📊 مراجعة الأداء:</h3>
+        <div style="overflow-x:auto;">
+            <table class="summary-table">
+                <thead>
+                    <tr><th>#</th><th>السؤال</th><th>إجابتك</th><th>الإجابة الصحيحة</th><th>النتيجة</th></tr>
+                </thead>
+                <tbody id="summary-body"></tbody>
+            </table>
+        </div>
+        <div style="text-align:center; margin-top:40px;">
+            <button class="btn" onclick="location.reload()">محاولة مرة أخرى 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { "text": "أكبر الألوان التالية من حيث الطول الموجي:", "options": {"أ": "الأحمر", "ب": "البنفسجي", "ج": "الأخضر", "د": "الأصفر"}, "answer": "أ" },
+        { "text": "أقل الألوان التالية من حيث التردد:", "options": {"أ": "البنفسجي", "ب": "الأزرق", "ج": "الأحمر", "د": "الأخضر"}, "answer": "ج" },
+        { "text": "العلاقة بين الطول الموجي والتردد هي علاقة:", "options": {"أ": "طردية", "ب": "عكسية", "ج": "ثابتة", "د": "لا توجد علاقة"}, "answer": "ب" },
+        { "text": "الضوء عبارة عن نوع من الإشعاع الكهرومغناطيسي له طبيعة:", "options": {"أ": "موجية فقط", "ب": "جسيمية فقط", "ج": "ثنائية (موجية وجسيمية)", "د": "لا توجد له طبيعة"}, "answer": "ج" },
+        { "text": "ثابت بلانك (h) يربط بين طاقة الفوتون و:", "options": {"أ": "التردد", "ب": "الطول الموجي", "ج": "الكتلة", "د": "السرعة"}, "answer": "أ" },
+        { "text": "طاقة الفوتون تتناسب طردياً مع:", "options": {"أ": "الطول الموجي", "ب": "التردد", "ج": "السرعة", "د": "الزمن"}, "answer": "ب" },
+        { "text": "أي الإشعاعات التالية له أكبر تردد؟", "options": {"أ": "أشعة جاما", "ب": "موجات الراديو", "ج": "الأشعة تحت الحمراء", "د": "الضوء المرئي"}, "answer": "أ" },
+        { "text": "أقل طاقة لإشعاع كهرومغناطيسي هي:", "options": {"أ": "الأشعة فوق البنفسجية", "ب": "موجات الراديو", "ج": "الأشعة السينية", "د": "أشعة جاما"}, "answer": "ب" },
+        { "text": "سرعة الموجات الكهرومغناطيسية في الفراغ تساوي:", "options": {"أ": "3x10^8 m/s", "ب": "3x10^10 m/s", "ج": "2x10^8 m/s", "د": "3x10^6 m/s"}, "answer": "أ" },
+        { "text": "أصغر كمية من الطاقة يمكن أن تكتسبها الذرة أو تفقدها:", "options": {"أ": "الكم", "ب": "الفوتون", "ج": "الإشعاع", "د": "الطيف"}, "answer": "أ" },
+        { "text": "تأثير ينبعث فيه الإلكترونات من سطح الفلز عند سقوط ضوء بتردد معين:", "options": {"أ": "التأثير الكهروضوئي", "ب": "تأثير كومبتون", "ج": "الانبعاث المستحث", "د": "التأين"}, "answer": "أ" },
+        { "text": "من هو العالم الذي اقترح أن للضوء طبيعة ثنائية؟", "options": {"أ": "أينشتاين", "ب": "بلانك", "ج": "ديبيرولي", "د": "بوهر"}, "answer": "أ" },
+        { "text": "الطيف الذي يحوي كل الأطوال الموجية للضوء المرئي:", "options": {"أ": "الطيف المستمر", "ب": "طيف الانبعاث", "ج": "طيف الامتصاص", "د": "الأشعة السينية"}, "answer": "أ" },
+        { "text": "نموذج بور للذرة يصف حركة الإلكترونات في مدارات:", "options": {"أ": "دائرية", "ب": "إهليلجية", "ج": "عشوائية", "د": "معقدة"}, "answer": "أ" },
+        { "text": "جسيم لا كتلة له ويحمل كماً من الطاقة:", "options": {"أ": "البروتون", "ب": "الإلكترون", "ج": "الفوتون", "د": "النيوترون"}, "answer": "ج" },
+        { "text": "عندما ينتقل الإلكترون من مستوى طاقة أعلى إلى أدنى فإنه:", "options": {"أ": "يمتص طاقة", "ب": "يشع طاقة (فوتون)", "ج": "تزداد كتلته", "د": "لا يتغير"}, "answer": "ب" },
+        { "text": "سلاسل ليمان تظهر عند انتقال الإلكترون لمستوى الطاقة:", "options": {"أ": "الأول", "ب": "الثاني", "ج": "الثالث", "د": "الرابع"}, "answer": "أ" },
+        { "text": "سلاسل بالمر تظهر في منطقة:", "options": {"أ": "الأشعة فوق البنفسجية", "ب": "الضوء المرئي", "ج": "الأشعة تحت الحمراء", "د": "الأشعة السينية"}, "answer": "ب" },
+        { "text": "سلاسل باشن تنتج عن انتقال الإلكترون للمستوى:", "options": {"أ": "الأول", "ب": "الثاني", "ج": "الثالث", "د": "الرابع"}, "answer": "ج" },
+        { "text": "حالة تكون فيها إلكترونات الذرة في أدنى مستويات طاقة متاحة لها:", "options": {"أ": "حالة الاستقرار", "ب": "حالة الإثارة", "ج": "حالة التأين", "د": "حالة التفكك"}, "answer": "أ" },
+        { "text": "النموذج الذي يعامل الإلكترونات كموجات هو النموذج:", "options": {"أ": "الميكانيكي الموجي للذرة", "ب": "بور", "ج": "رذرفورد", "د": "طومسون"}, "answer": "أ" },
+        { "text": "طيف الانبعاث الذري لعنصر ما يعتبر صفة:", "options": {"أ": "عامة", "ب": "مميزة (بصمة)", "ج": "متغيرة", "د": "كيميائية"}, "answer": "ب" },
+        { "text": "العالم الذي وضع معادلة الموجة هو:", "options": {"أ": "شرودنجر", "ب": "هايزنبرج", "ج": "باولي", "د": "هوند"}, "answer": "أ" },
+        { "text": "المنطقة ثلاثية الأبعاد التي تصف الموقع المحتمل للإلكترون:", "options": {"أ": "المستوى (المجال)", "ب": "النواة", "ج": "البروتون", "د": "النيوترون"}, "answer": "أ" },
+        { "text": "عدد الكم الذي يحدد الحجم النسبي وطاقة المستويات الرئيسية:", "options": {"أ": "عدد الكم الرئيسي n", "ب": "عدد الكم الثانوي", "ج": "عدد الكم المغناطيسي", "د": "عدد الكم المغزلي"}, "answer": "أ" },
+        { "text": "عندما n=2 فإن عدد المستويات الثانوية يساوي:", "options": {"أ": "1", "ب": "2", "ج": "3", "د": "4"}, "answer": "ب" },
+        { "text": "المستويات الثانوية الموجودة في المستوى الرئيسي الثاني هي:", "options": {"أ": "s", "ب": "s, p", "ج": "s, p, d", "د": "s, p, d, f"}, "answer": "ب" },
+        { "text": "عدد الكم الذي يحدد اتجاه المجال في الفراغ:", "options": {"أ": "المغناطيسي m_l", "ب": "الرئيسي", "ج": "المغزلي", "د": "الثانوي"}, "answer": "أ" },
+        { "text": "عدد المجالات الفرعية في المستوى الثانوي p يساوي:", "options": {"أ": "1", "ب": "3", "ج": "5", "د": "7"}, "answer": "ب" },
+        { "text": "شكل المستوى الفرعي (s) يكون:", "options": {"أ": "كروي", "ب": "فصي", "ج": "معقد", "د": "إهليلجي"}, "answer": "أ" },
+        { "text": "المستوى الثانوي d يحتوي على عدد مجالات فرعية يساوي:", "options": {"أ": "1", "ب": "3", "ج": "5", "د": "7"}, "answer": "ج" },
+        { "text": "أقصى عدد من الإلكترونات يستوعبه المجال الفرعي الواحد:", "options": {"أ": "1", "ب": "2", "ج": "6", "د": "10"}, "answer": "ب" },
+        { "text": "المستوى الثانوي f يتكون من عدد مجالات فرعية يساوي:", "options": {"أ": "3", "ب": "5", "ج": "7", "د": "9"}, "answer": "ج" },
+        { "text": "عدد الإلكترونات في مستوى الطاقة الرئيسي يحسب من العلاقة:", "options": {"أ": "2n^2", "ب": "n^2", "ج": "2n", "د": "n+1"}, "answer": "أ" },
+        { "text": "عدد مستويات الطاقة الثانوية في مستوى الطاقة الرئيسي الثالث (n=3):", "options": {"أ": "1", "ب": "2", "ج": "3", "د": "4"}, "answer": "ج" },
+        { "text": "أي المستويات التالية له طاقة أقل؟", "options": {"أ": "4s", "ب": "3d", "ج": "4p", "د": "4d"}, "answer": "أ" },
+        { "text": "شكل مستويات الطاقة الثانوية p يكون على شكل:", "options": {"أ": "فصين", "ب": "كروي", "ج": "معقد", "د": "دائري"}, "answer": "أ" },
+        { "text": "أي الأعداد التالية يمثل عدداً كَمّياً رئيسياً؟", "options": {"أ": "0", "ب": "1", "ج": "1.5", "د": "-2"}, "answer": "ب" },
+        { "text": "عدد الإلكترونات القصوى في المستوى الرئيسي الثاني n=2 هو:", "options": {"أ": "2", "ب": "8", "ج": "18", "د": "32"}, "answer": "ب" },
+        { "text": "أقصى عدد من الإلكترونات يستوعبه المستوى الفرعي (d):", "options": {"أ": "2", "ب": "6", "ج": "10", "د": "14"}, "answer": "ج" },
+        { "text": "المجال الفرعي p_x يقع ضمن المستوى الثانوي:", "options": {"أ": "s", "ب": "p", "ج": "d", "د": "f"}, "answer": "ب" },
+        { "text": "أقصى عدد من الإلكترونات يستوعبه المستوى الفرعي (p):", "options": {"أ": "2", "ب": "6", "ج": "10", "د": "14"}, "answer": "ب" },
+        { "text": "أي المستويات التالية غير موجود فعلياً؟", "options": {"أ": "1p", "ب": "2s", "ج": "3d", "د": "4f"}, "answer": "أ" },
+        { "text": "عدد المجالات الفرعية في المستوى الرئيسي n=4 يساوي n^2 أي:", "options": {"أ": "4", "ب": "8", "ج": "16", "د": "32"}, "answer": "ج" },
+        { "text": "أقصى عدد من الإلكترونات يستوعبه مستوى الطاقة الرئيسي الرابع:", "options": {"أ": "8", "ب": "18", "ج": "32", "د": "50"}, "answer": "ج" },
+        { "text": "طاقة المستوى الرئيسي تزداد بزيادة:", "options": {"أ": "العدد الذري", "ب": "عدد الكم الرئيسي n", "ج": "عدد النيوترونات", "د": "كتلة الذرة"}, "answer": "ب" },
+        { "text": "تزداد طاقة المستويات الفرعية في المستوى الثانوي الواحد حسب الاتجاه:", "options": {"أ": "متساوية", "ب": "x أعلى من y", "ج": "z أعلى من x", "د": "لا توجد علاقة"}, "answer": "أ" },
+        { "text": "مبدأ ينص على أنه لا يمكن معرفة سرعة جسيم ومكانه في الوقت نفسه بدقة:", "options": {"أ": "مبدأ هايزنبرج", "ب": "مبدأ أوفباو", "ج": "مبدأ باولي", "د": "قاعدة هوند"}, "answer": "أ" },
+        { "text": "عدد قيم عدد الكم المغزلي للإلكترون في المجال الفرعي الواحد:", "options": {"أ": "1", "ب": "2 (+1/2, -1/2)", "ج": "3", "د": "4"}, "answer": "ب" },
+        { "text": "ترتيب الإلكترونات في الذرة يسمى:", "options": {"أ": "التوزيع الإلكتروني", "ب": "العدد الذري", "ج": "التمثيل النقطي", "د": "التكافؤ"}, "answer": "أ" },
+        { "text": "مبدأ ينص على أن كل مجال يسع إلكترونين بحد أقصى ويدوران في اتجاهين متعاكسين:", "options": {"أ": "مبدأ باولي", "ب": "مبدأ أوفباو", "ج": "قاعدة هوند", "د": "ثابت بلانك"}, "answer": "أ" },
+        { "text": "أي العناصر التالية توزيعه الإلكتروني ينتهي بـ 3s1؟", "options": {"أ": "Na (11)", "ب": "Li (3)", "ج": "K (19)", "د": "Mg (12)"}, "answer": "أ" },
+        { "text": "التوزيع الإلكتروني الصحيح لعنصر الهيليوم He (2):", "options": {"أ": "1s2", "ب": "2s2", "ج": "1s1 2s1", "د": "2p2"}, "answer": "أ" },
+        { "text": "عند توزيع 7 إلكترونات، كم إلكتروناً يكون في المستوى p؟", "options": {"أ": "1", "ب": "2", "ج": "3", "د": "5"}, "answer": "ج" },
+        { "text": "توزيع الإلكترونات في المستويات الفرعية المتساوية الطاقة فرادى قبل الازدواج هو نص:", "options": {"أ": "قاعدة هوند", "ب": "مبدأ باولي", "ج": "مبدأ أوفباو", "د": "قاعدة لويس"}, "answer": "أ" },
+        { "text": "أي التوزيعات التالية يخالف مبدأ باولي؟", "options": {"أ": "إلكترونان بنفس الاتجاه", "ب": "إلكترون واحد", "ج": "إلكترونان متعاكسان", "د": "مجال فارغ"}, "answer": "أ" },
+        { "text": "عنصر النيون Ne (10) ينتهي توزيعه الإلكتروني بـ:", "options": {"أ": "2p6", "ب": "2p5", "ج": "3s2", "د": "2s2"}, "answer": "أ" },
+        { "text": "مبدأ ينص على أن كل إلكترون يشغل المستوى الأقل طاقة أولاً:", "options": {"أ": "مبدأ أوفباو", "ب": "مبدأ باولي", "ج": "قاعدة هوند", "د": "مبدأ هايزنبرج"}, "answer": "أ" },
+        { "text": "عدد إلكترونات التكافؤ لعنصر النيتروجين N (7):", "options": {"أ": "2", "ب": "5", "ج": "7", "د": "3"}, "answer": "ب" },
+        { "text": "المجالات الإلكترونية التي تصف الموقع المحتمل للإلكترون تسمى:", "options": {"أ": "السحابة الإلكترونية", "ب": "المدارات", "ج": "النواة", "د": "البروتونات"}, "answer": "أ" }
+    ];
+
+    let currentIdx = 0; let score = 0; let log = [];
+
+    function startQuiz() {
+        const name = document.getElementById('student-name').value;
+        if(!name.trim()) return alert("لطفاً، أدخل اسمك قبل البدء.");
+        document.getElementById('display-name').innerText = name;
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if(currentIdx >= questions.length) return finishQuiz();
+        document.getElementById('q-counter').innerText = `${currentIdx + 1} / ${questions.length}`;
+        const feedback = document.getElementById('feedback-box');
+        feedback.style.display = 'none';
+        feedback.className = 'feedback-box';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const qData = questions[currentIdx];
+        document.getElementById('q-text').innerText = qData.text;
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        
+        Object.entries(qData.options).forEach(([key, val]) => {
+            const btn = document.createElement('div');
+            btn.className = 'option';
+            btn.innerText = `${key}) ${val}`;
+            btn.onclick = () => handleAnswer(key);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(selectedKey) {
+        const qData = questions[currentIdx];
+        const options = document.querySelectorAll('.option');
+        const isCorrect = selectedKey === qData.answer;
+
+        if(isCorrect) score++;
+        log.push({
+            q: qData.text,
+            user: selectedKey + ") " + qData.options[selectedKey],
+            correct: qData.answer + ") " + qData.options[qData.answer],
+            status: isCorrect
+        });
+
+        options.forEach(opt => {
+            opt.style.pointerEvents = 'none';
+            const optKey = opt.innerText.split(')')[0];
+            if(optKey === qData.answer) opt.classList.add('correct');
+            else if(optKey === selectedKey) opt.classList.add('wrong');
+        });
+
+        const fb = document.getElementById('feedback-box');
+        fb.classList.add(isCorrect ? 'fb-success' : 'fb-danger');
+        document.getElementById('fb-title').innerText = isCorrect ? "إجابة صحيحة ✅" : "إجابة غير صحيحة ❌";
+        fb.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        showQuestion();
+    }
+
+    function finishQuiz() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        document.getElementById('res-title').innerText = `تقرير المختبر: ${document.getElementById('student-name').value}`;
+        document.getElementById('res-score').innerText = `درجتك: ${score} من ${questions.length}`;
+        
+        const perc = (score / questions.length) * 100;
+        let eval = perc >= 90 ? "ممتاز جداً! مستواك رائع في هذا القسم 🌟" : perc >= 75 ? "جيد جداً، استمر في المراجعة ✨" : "تحتاج للمزيد من التركيز والمذاكرة 📚";
+        document.getElementById('res-eval').innerText = eval;
+
+        const body = document.getElementById('summary-body');
+        log.forEach((item, i) => {
+            body.innerHTML += `<tr><td>${i+1}</td><td>${item.q}</td><td style="color:${item.status?'#16a34a':'#dc2626'}; font-weight:bold;">${item.user}</td><td style="color:#16a34a; font-weight:bold;">${item.correct}</td><td>${item.status?'✅':'❌'}</td></tr>`;
+        });
+    }
+</script>
+</body>
+</html>
